@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <memory>
@@ -32,8 +31,7 @@ struct BooleanExpr : Expression
 {
     bool value;
 
-    explicit BooleanExpr(bool value)
-        : value(value) {}
+    explicit BooleanExpr(bool value) : value(value) {}
 };
 
 struct VariableExpr : Expression
@@ -51,9 +49,7 @@ struct BinaryExpr : Expression
     ExprPtr right;
 
     BinaryExpr(ExprPtr left, std::string op, ExprPtr right)
-        : left(std::move(left)),
-          op(std::move(op)),
-          right(std::move(right)) {}
+        : left(std::move(left)), op(std::move(op)), right(std::move(right)) {}
 };
 
 struct UnaryExpr : Expression
@@ -62,16 +58,23 @@ struct UnaryExpr : Expression
     ExprPtr right;
 
     UnaryExpr(std::string op, ExprPtr right)
-        : op(std::move(op)),
-          right(std::move(right)) {}
+        : op(std::move(op)), right(std::move(right)) {}
 };
 
 struct InputExpr : Expression
 {
     ExprPtr prompt;
 
-    explicit InputExpr(ExprPtr prompt)
-        : prompt(std::move(prompt)) {}
+    explicit InputExpr(ExprPtr prompt) : prompt(std::move(prompt)) {}
+};
+
+struct FunctionCallExpr : Expression
+{
+    std::string name;
+    std::vector<ExprPtr> arguments;
+
+    FunctionCallExpr(std::string name, std::vector<ExprPtr> arguments)
+        : name(std::move(name)), arguments(std::move(arguments)) {}
 };
 
 struct VariableDecl : Statement
@@ -94,6 +97,14 @@ struct PrintStmt : Statement
         : expression(std::move(expression)) {}
 };
 
+struct ExpressionStmt : Statement
+{
+    ExprPtr expression;
+
+    explicit ExpressionStmt(ExprPtr expression)
+        : expression(std::move(expression)) {}
+};
+
 struct BlockStmt : Statement
 {
     std::vector<StmtPtr> statements;
@@ -112,6 +123,29 @@ struct IfStmt : Statement
         : condition(std::move(condition)),
           thenBranch(std::move(thenBranch)),
           elseBranch(std::move(elseBranch)) {}
+};
+
+struct FunctionDecl : Statement
+{
+    std::string name;
+    std::vector<std::string> parameters;
+    StmtPtr body;
+
+    FunctionDecl(
+        std::string name,
+        std::vector<std::string> parameters,
+        StmtPtr body)
+        : name(std::move(name)),
+          parameters(std::move(parameters)),
+          body(std::move(body)) {}
+};
+
+struct ReturnStmt : Statement
+{
+    ExprPtr expression;
+
+    explicit ReturnStmt(ExprPtr expression)
+        : expression(std::move(expression)) {}
 };
 
 struct Program

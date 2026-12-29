@@ -1,17 +1,15 @@
-
 #pragma once
 
 #include "../lexer/Lexer.hpp"
 #include "../ast/AST.hpp"
 
-#include <vector>
 #include <string>
+#include <vector>
 
 class Parser
 {
 public:
     explicit Parser(const std::vector<Token> &tokens);
-
     Program parse();
 
 private:
@@ -29,8 +27,10 @@ private:
 
     StmtPtr declaration();
     StmtPtr variableDeclaration(bool isConst);
+    StmtPtr functionDeclaration();
     StmtPtr statement();
     StmtPtr printStatement();
+    StmtPtr returnStatement();
     StmtPtr ifStatement();
     StmtPtr ifStatementTail();
     StmtPtr blockStatement();

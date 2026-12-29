@@ -1,4 +1,3 @@
-
 #include "Lexer.hpp"
 #include "tooling/LanguageDefinition.hpp"
 
@@ -16,7 +15,6 @@ char Lexer::current() const
 {
     if (isAtEnd())
         return '\0';
-
     return source[position];
 }
 
@@ -24,7 +22,6 @@ char Lexer::peek() const
 {
     if (position + 1 >= source.length())
         return '\0';
-
     return source[position + 1];
 }
 
@@ -126,7 +123,6 @@ void Lexer::scanNumber()
 void Lexer::scanString()
 {
     advance();
-
     std::string value;
 
     while (!isAtEnd() && current() != '"')
@@ -304,6 +300,11 @@ std::vector<Token> Lexer::tokenize()
             addToken(TokenType::RightBrace, "}");
             break;
 
+        case ',':
+            advance();
+            addToken(TokenType::Comma, ",");
+            break;
+
         case ';':
             advance();
             addToken(TokenType::Semicolon, ";");
@@ -317,7 +318,6 @@ std::vector<Token> Lexer::tokenize()
     }
 
     tokens.push_back({TokenType::EndOfFile, "", line, column});
-
     return tokens;
 }
 
@@ -325,77 +325,41 @@ std::string tokenTypeName(TokenType type)
 {
     switch (type)
     {
-    case TokenType::Let:
-        return "let";
-    case TokenType::Const:
-        return "const";
-    case TokenType::Print:
-        return "print";
-    case TokenType::If:
-        return "if";
-    case TokenType::Else:
-        return "else";
-    case TokenType::ElseIf:
-        return "elseif";
-    case TokenType::Input:
-        return "input";
-    case TokenType::True:
-        return "true";
-    case TokenType::False:
-        return "false";
-
-    case TokenType::And:
-        return "and / &&";
-    case TokenType::Or:
-        return "or / ||";
-
-    case TokenType::Identifier:
-        return "identifier";
-    case TokenType::Number:
-        return "number";
-    case TokenType::String:
-        return "string";
-
-    case TokenType::Equal:
-        return "=";
-    case TokenType::EqualEqual:
-        return "==";
-    case TokenType::Bang:
-        return "!";
-    case TokenType::BangEqual:
-        return "!=";
-    case TokenType::Greater:
-        return ">";
-    case TokenType::GreaterEqual:
-        return ">=";
-    case TokenType::Less:
-        return "<";
-    case TokenType::LessEqual:
-        return "<=";
-
-    case TokenType::Plus:
-        return "+";
-    case TokenType::Minus:
-        return "-";
-    case TokenType::Star:
-        return "*";
-    case TokenType::Slash:
-        return "/";
-
-    case TokenType::LeftParen:
-        return "(";
-    case TokenType::RightParen:
-        return ")";
-    case TokenType::LeftBrace:
-        return "{";
-    case TokenType::RightBrace:
-        return "}";
-    case TokenType::Semicolon:
-        return ";";
-
-    case TokenType::EndOfFile:
-        return "EOF";
-    default:
-        return "unknown";
+    case TokenType::Let: return "let";
+    case TokenType::Const: return "const";
+    case TokenType::Print: return "print";
+    case TokenType::If: return "if";
+    case TokenType::Else: return "else";
+    case TokenType::ElseIf: return "elseif";
+    case TokenType::Input: return "input";
+    case TokenType::Function: return "function";
+    case TokenType::Return: return "return";
+    case TokenType::True: return "true";
+    case TokenType::False: return "false";
+    case TokenType::And: return "and / &&";
+    case TokenType::Or: return "or / ||";
+    case TokenType::Identifier: return "identifier";
+    case TokenType::Number: return "number";
+    case TokenType::String: return "string";
+    case TokenType::Equal: return "=";
+    case TokenType::EqualEqual: return "==";
+    case TokenType::Bang: return "!";
+    case TokenType::BangEqual: return "!=";
+    case TokenType::Greater: return ">";
+    case TokenType::GreaterEqual: return ">=";
+    case TokenType::Less: return "<";
+    case TokenType::LessEqual: return "<=";
+    case TokenType::Plus: return "+";
+    case TokenType::Minus: return "-";
+    case TokenType::Star: return "*";
+    case TokenType::Slash: return "/";
+    case TokenType::LeftParen: return "(";
+    case TokenType::RightParen: return ")";
+    case TokenType::LeftBrace: return "{";
+    case TokenType::RightBrace: return "}";
+    case TokenType::Comma: return ",";
+    case TokenType::Semicolon: return ";";
+    case TokenType::EndOfFile: return "EOF";
+    default: return "unknown";
     }
 }

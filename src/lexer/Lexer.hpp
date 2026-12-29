@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <string>
@@ -13,6 +12,8 @@ enum class TokenType
     Else,
     ElseIf,
     Input,
+    Function,
+    Return,
     True,
     False,
 
@@ -41,6 +42,7 @@ enum class TokenType
     RightParen,
     LeftBrace,
     RightBrace,
+    Comma,
     Semicolon,
 
     EndOfFile,
@@ -59,7 +61,6 @@ class Lexer
 {
 public:
     explicit Lexer(const std::string &source);
-
     std::vector<Token> tokenize();
 
 private:

@@ -1,143 +1,78 @@
-// // VARIABLES
-// let username = "Ismoil";
+
+// print("=== PFML v0.4.0 TEST ===");
+
+// // Variables
+// let name = "Ismoil";
 // let age = 15;
-
 // const language = "PFML";
-// const version = 0.4;
 
-// print("=== VARIABLES ===");
-// print(username);
+// print(name);
 // print(age);
 // print(language);
-// print(version);
 
-// // MATHEMATICAL OPERATIONS
-// print("=== MATH ===");
+// // Arithmetic
+// let a = 10;
+// let b = 5;
 
-// let result = 10 + 20;
-// print(result);
+// print(a + b);
+// print(a * b);
 
-// let calculation = (10 + 5) * 2;
-// print(calculation);
-
-// // STRING CONCATENATION
-// print("=== STRINGS ===");
-
-// let greeting = "Hello " + "PFML!";
-// print(greeting);
-
-// // COMPARISON OPERATORS
-// print("=== COMPARISON ===");
-
-// if (age > 10) {
-//     print("Greater works!");
+// // Basic function
+// function greet(name) {
+//     print("Hello " + name);
 // }
 
-// if (age >= 15) {
-//     print("Greater or equal works!");
+// greet("Ismoil");
+// greet("PFML");
+
+// // Function with return
+// function add(a, b) {
+//     return a + b;
 // }
 
-// if (age < 20) {
-//     print("Less works!");
-// }
+// print(add(10, 20));
+// print(add(100, 200));
 
-// if (age <= 15) {
-//     print("Less or equal works!");
-// }
-
-// if (age == 15) {
-//     print("Equal works!");
-// }
-
-// if (age != 10) {
-//     print("Not equal works!");
-// }
-
-// // AND OPERATORS
-// print("=== AND ===");
-
-// if (true && true) {
-//     print("&& works!");
-// }
-
-// if (true and true) {
-//     print("and works!");
-// }
-
-// // OR OPERATORS
-// print("=== OR ===");
-
-// if (true || false) {
-//     print("|| works!");
-// }
-
-// if (false or true) {
-//     print("or works!");
-// }
-
-// // NOT OPERATOR
-// print("=== NOT ===");
-
-// if (!false) {
-//     print("NOT works!");
-// }
-
-// // COMPLEX CONDITIONS
-// print("=== COMPLEX CONDITIONS ===");
-
-// if (age >= 15 && age < 18) {
-//     print("Complex condition works!");
-// }
-
-// if (age == 15 || age == 20) {
-//     print("Multiple conditions work!");
-// }
-
-// // OPERATOR PRECEDENCE
-// print("=== PRECEDENCE ===");
-
-// if (true || false && false) {
-//     print("Precedence works!");
-// }
-
-// // ELSE IF
-// print("=== ELSE IF ===");
-
-// if (age < 13) {
-//     print("Child");
-// } elseif (age < 18) {
-//     print("Teenager");
-// } else {
-//     print("Adult");
-// }
-
-// // ELSE IF AS ELSE + IF
-// if (age < 13) {
-//     print("Child");
-// } else if (age < 18) {
-//     print("Teenager");
-// } else {
-//     print("Adult");
-// }
-
-// // NESTED CONDITIONS
-// print("=== NESTED IF ===");
-
-// if (age >= 15) {
-//     if (age < 18) {
-//         print("Nested conditions work!");
+// // Function with conditions
+// function checkAge(age) {
+//     if (age >= 18) {
+//         return "Adult";
+//     }
+//     else {
+//         return "Minor";
 //     }
 // }
 
-// // SHORT-CIRCUIT
-// print("=== SHORT CIRCUIT ===");
+// print(checkAge(20));
+// print(checkAge(15));
 
-// if (false && unknownVariable) {
-//     print("This should not appear!");
+// // Recursive function
+// function factorial(n) {
+//     if (n <= 1) {
+//         return 1;
+//     }
+//     else {
+//         return n * factorial(n - 1);
+//     }
 // }
 
-// if (true || unknownVariable) {
-//     print("Short-circuit works!");
+// print(factorial(5));
+
+// // Nested function calls
+// function double(n) {
+//     return n * 2;
 // }
+
+// function quadruple(n) {
+//     return double(double(n));
+// }
+
+// print(quadruple(5));
 
 // print("=== ALL TESTS COMPLETED ===");
+
+function num(a, b) {
+    return a + b
+};
+
+print(num(10,4));
