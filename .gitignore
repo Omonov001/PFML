@@ -38,4 +38,5 @@ desktop.ini
 *.swp
 
 pfml_page_*.html
+.pfml_tmp_*
 *.vsix

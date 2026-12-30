@@ -401,7 +401,7 @@ NodePtr Parser::primary()
         NodePtr node = make(Kind::Foreign, line);
         Token token = advance();
         node->text = token.value;
-        node->params = {token.code};
+        node->params = {token.code, token.flags};
         return node;
     }
     if (match(TokenType::Function)) return functionRest("anonymous", line);

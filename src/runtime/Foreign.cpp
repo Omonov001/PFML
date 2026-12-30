@@ -54,6 +54,18 @@ namespace
         if (!(file << content)) fail("cannot write: " + path.string());
     }
 
+    // Source files live next to the script, so local modules, headers and
+    // node_modules are found. They are deleted after the block has run.
+    struct TempFile
+    {
+        fs::path path;
+        ~TempFile()
+        {
+            std::error_code ignored;
+            fs::remove(path, ignored);
+        }
+    };
+
     struct TempDir
     {
         fs::path path;
@@ -127,17 +139,20 @@ Value Runtime::runForeign(const NodePtr &node, const Env &env, bool capture)
     else if (language == "c") { file = "main.c"; compiler = "gcc"; }
     else { file = "main.cpp"; compiler = "g++ -std=c++20"; }
 
-    const fs::path source = dir.path / file;
+    const std::string id = dir.path.filename().string();
+    TempFile temp{fs::path(baseDirectory) / (".pfml_tmp_" + id + fs::path(file).extension().string())};
+    const fs::path &source = temp.path;
     save(source, code);
+    const std::string flags = node->params[1].empty() ? "" : " " + node->params[1];
 
     const std::string help = "<" + language + "> block failed (is '" +
                              (compiler.empty() ? runner : compiler) + "' installed?)";
     std::string command;
     if (compiler.empty())
-        command = runner + " " + quote(source);
+        command = runner + flags + " " + quote(source);
     else
     {
-        if (shell(compiler + " " + quote(source) + " -o " + quote(program)) != 0) fail(help);
+        if (shell(compiler + " " + quote(source) + " -o " + quote(program) + flags) != 0) fail(help);
         command = quote(program);
     }
 

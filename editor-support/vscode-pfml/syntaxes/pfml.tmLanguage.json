@@ -3,7 +3,7 @@
   "scopeName": "source.pfml",
   "patterns": [
     {
-      "begin": "(<)(cpp|c\\+\\+)(>)",
+      "begin": "(<)(cpp|c\\+\\+)(\\s+flags=\"[^\"]*\")?(>)",
       "end": "(</)(cpp|c\\+\\+)(>)",
       "beginCaptures": {
         "1": {
@@ -13,6 +13,9 @@
           "name": "entity.name.tag.pfml"
         },
         "3": {
+          "name": "string.quoted.double.pfml"
+        },
+        "4": {
           "name": "punctuation.definition.tag.pfml"
         }
       },
@@ -35,7 +38,7 @@
       ]
     },
     {
-      "begin": "(<)(c)(>)",
+      "begin": "(<)(c)(\\s+flags=\"[^\"]*\")?(>)",
       "end": "(</)(c)(>)",
       "beginCaptures": {
         "1": {
@@ -45,6 +48,9 @@
           "name": "entity.name.tag.pfml"
         },
         "3": {
+          "name": "string.quoted.double.pfml"
+        },
+        "4": {
           "name": "punctuation.definition.tag.pfml"
         }
       },
@@ -67,7 +73,7 @@
       ]
     },
     {
-      "begin": "(<)(cs|csharp|c#)(>)",
+      "begin": "(<)(cs|csharp|c#)(\\s+flags=\"[^\"]*\")?(>)",
       "end": "(</)(cs|csharp|c#)(>)",
       "beginCaptures": {
         "1": {
@@ -77,6 +83,9 @@
           "name": "entity.name.tag.pfml"
         },
         "3": {
+          "name": "string.quoted.double.pfml"
+        },
+        "4": {
           "name": "punctuation.definition.tag.pfml"
         }
       },
@@ -99,7 +108,7 @@
       ]
     },
     {
-      "begin": "(<)(java)(>)",
+      "begin": "(<)(java)(\\s+flags=\"[^\"]*\")?(>)",
       "end": "(</)(java)(>)",
       "beginCaptures": {
         "1": {
@@ -109,6 +118,9 @@
           "name": "entity.name.tag.pfml"
         },
         "3": {
+          "name": "string.quoted.double.pfml"
+        },
+        "4": {
           "name": "punctuation.definition.tag.pfml"
         }
       },
@@ -131,7 +143,7 @@
       ]
     },
     {
-      "begin": "(<)(js)(>)",
+      "begin": "(<)(js)(\\s+flags=\"[^\"]*\")?(>)",
       "end": "(</)(js)(>)",
       "beginCaptures": {
         "1": {
@@ -141,6 +153,9 @@
           "name": "entity.name.tag.pfml"
         },
         "3": {
+          "name": "string.quoted.double.pfml"
+        },
+        "4": {
           "name": "punctuation.definition.tag.pfml"
         }
       },
@@ -163,7 +178,7 @@
       ]
     },
     {
-      "begin": "(<)(ts)(>)",
+      "begin": "(<)(ts)(\\s+flags=\"[^\"]*\")?(>)",
       "end": "(</)(ts)(>)",
       "beginCaptures": {
         "1": {
@@ -173,6 +188,9 @@
           "name": "entity.name.tag.pfml"
         },
         "3": {
+          "name": "string.quoted.double.pfml"
+        },
+        "4": {
           "name": "punctuation.definition.tag.pfml"
         }
       },
@@ -195,7 +213,7 @@
       ]
     },
     {
-      "begin": "(<)(py|python)(>)",
+      "begin": "(<)(py|python)(\\s+flags=\"[^\"]*\")?(>)",
       "end": "(</)(py|python)(>)",
       "beginCaptures": {
         "1": {
@@ -205,6 +223,9 @@
           "name": "entity.name.tag.pfml"
         },
         "3": {
+          "name": "string.quoted.double.pfml"
+        },
+        "4": {
           "name": "punctuation.definition.tag.pfml"
         }
       },

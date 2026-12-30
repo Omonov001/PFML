@@ -68,10 +68,26 @@ std::vector<Token> Lexer::tokenize()
             for (const char *language : languages)
             {
                 const std::string open = "<" + std::string(language) + ">";
-                if (source.compare(pos, open.size(), open) != 0) continue;
+                const std::string prefix = "<" + std::string(language);
+                if (source.compare(pos, prefix.size(), prefix) != 0) continue;
+
+                // <lang> or <lang flags="...">
+                std::size_t start = pos + prefix.size();
+                std::string flags;
+                if (at(start) != '>')
+                {
+                    if (std::string(language) == "html" || !std::isspace(static_cast<unsigned char>(at(start))))
+                        continue;
+                    while (std::isspace(static_cast<unsigned char>(at(start)))) ++start;
+                    if (source.compare(start, 7, "flags=\"") != 0) continue;
+                    const std::size_t quoteEnd = source.find('"', start + 7);
+                    if (quoteEnd == std::string::npos || at(quoteEnd + 1) != '>') continue;
+                    flags = source.substr(start + 7, quoteEnd - start - 7);
+                    start = quoteEnd + 1;
+                }
+                ++start; // '>'
 
                 const std::string close = "</" + std::string(language) + ">";
-                const std::size_t start = pos + open.size();
                 std::size_t end = start;
                 int depth = 1; // <html> may contain its own <html lang="..">
                 for (; end < source.size(); ++end)
@@ -92,6 +108,7 @@ std::vector<Token> Lexer::tokenize()
                 token.type = TokenType::Foreign;
                 token.value = language;
                 token.code = source.substr(start, end - start);
+                token.flags = flags;
                 while (pos < end + close.size()) advance();
                 newline = false;
                 break;

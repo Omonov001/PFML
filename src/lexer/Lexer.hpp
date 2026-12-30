@@ -19,6 +19,7 @@ struct Token
     int column;
     bool newlineBefore;
     std::string code{}; // body of a <lang>...</lang> block
+    std::string flags{}; // <cpp flags="-lm">
 };
 
 class Lexer

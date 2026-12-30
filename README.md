@@ -24,6 +24,10 @@ Changes from 0.x: functions use lexical scope; `print` and `input` are functions
 
 Needs on PATH: Python, Node.js, `tsx`, g++ / gcc, JDK 11+, .NET 10+ (only for the languages you use).
 
+Libraries: blocks use whatever is installed. Local modules, headers and `node_modules`
+next to the script are found. Compiler or runner options go in `flags`:
+`<cpp flags="-lsfml-graphics -lsfml-window -lsfml-system">`, `<java flags="-cp lib/gson.jar">`.
+
 Blocks run real programs with your permissions: only run `.pfml` files you trust.
 
 ## VS Code
@@ -31,7 +35,7 @@ Blocks run real programs with your permissions: only run `.pfml` files you trust
 ```bash
 cd editor-support/vscode-pfml
 npx @vscode/vsce package
-code --install-extension pfml-language-10.0.0.vsix
+code --install-extension pfml-language-10.0.2.vsix
 ```
 
 ## Project Structure
