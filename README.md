@@ -6,7 +6,7 @@
 
 ## Features (10.0)
 
-- `let`, `const`, `=`, `+=`, `-=`, *=, `/=`, `%=`
+- `let`, `const`, `=`, `+=`, `-=`, `*=`, `/=`, `%=`
 - numbers, strings, booleans, `null`, lists, maps
 - `if` / `elseif` / `else`, `while`, `for (;;)`, `for (x in items)`, `break`, `continue`
 - functions, closures, lambdas: `fn(x) => x * 2`
