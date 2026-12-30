@@ -2,28 +2,36 @@
 
 **Platform Multi-Language (PFML)** is a programming language developed as part of the PLATFORM ecosystem.
 
-## Features
+## Features (10.0)
 
-- Variables (`let`, `const`)
-- Arithmetic expressions
-- String and numeric values
-- Boolean values
-- Comparison operators
-- `if`, `else`, and `elseif`
-- Logical operators (`&&`, `||`, `and`, `or`, `!`)
-- Short-circuit evaluation
-- Nested conditional blocks
+- `let`, `const`, `=`, `+=`, `-=`, `*=`, `/=`, `%=`
+- numbers, strings, booleans, `null`, lists, maps
+- `if` / `elseif` / `else`, `while`, `for (;;)`, `for (x in items)`, `break`, `continue`
+- functions, closures, lambdas: `fn(x) => x * 2`
+- `try` / `catch` / `throw`, `import "file.pfml"`
+- optional semicolons, REPL (run `pfml` with no file)
+- built-ins: print input str num type len assert push pop range sort reverse map filter reduce
+  keys split join upper lower abs floor ceil round sqrt pow random clock read_file write_file
 
-## Example
+Tests: `ctest --test-dir build -C Release --output-on-failure`
 
-```pfml
-let age = 15;
+Changes from 0.x: functions use lexical scope; `print` and `input` are functions.
 
-if (age >= 13 and age <= 17) {
-    print("Teenager");
-} else {
-    print("Adult");
-}
+## Multi-language blocks
+
+`<py>`, `<js>`, `<ts>`, `<cpp>`, `<c>`, `<cs>`, `<java>`, `<html>` blocks run other languages.
+`${{name}}` inserts a PFML variable. `let out = <py>print(1)</py>` captures the output.
+
+Needs on PATH: Python, Node.js, `tsx`, g++ / gcc, JDK 11+, .NET 10+ (only for the languages you use).
+
+Blocks run real programs with your permissions: only run `.pfml` files you trust.
+
+## VS Code
+
+```bash
+cd editor-support/vscode-pfml
+npx @vscode/vsce package
+code --install-extension pfml-language-10.0.0.vsix
 ```
 
 ## Project Structure

@@ -1,0 +1,47 @@
+let level = <cpp>
+    #include <iostream>
+    #include <cstdlib>
+    #include <ctime>
+    int main() {
+        std::srand(std::time(nullptr));
+        std::cout << "[";
+        int gap = 0;
+        for (int x = 0; x < 11; x++) {
+            if (x % 2 == 1) gap = std::rand() % 10;
+            for (int y = 0; y < 10; y++)
+                std::cout << (x % 2 == 1 && y != gap) << ",";
+        }
+        std::cout << "]";
+    }
+</cpp>
+
+<html>
+    <h3>Strelkalar bilan yashil katakka boring</h3>
+    <canvas id="c" width="330" height="300"></canvas>
+    <script>
+        const walls = ${{level}};
+        const ctx = document.getElementById('c').getContext('2d');
+        let x = 0, y = 0;
+        function box(i, j, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(i * 30, j * 30, 29, 29);
+        }
+        function draw() {
+            for (let i = 0; i < 11; i++)
+                for (let j = 0; j < 10; j++)
+                    box(i, j, walls[i * 10 + j] ? '#333' : '#eee');
+            box(10, 9, 'green');
+            box(x, y, 'tomato');
+        }
+        onkeydown = e => {
+            const d = {ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1]}[e.key];
+            if (!d) return;
+            e.preventDefault();
+            const nx = x + d[0], ny = y + d[1];
+            if (nx >= 0 && nx < 11 && ny >= 0 && ny < 10 && !walls[nx * 10 + ny]) { x = nx; y = ny; }
+            draw();
+            if (x === 10 && y === 9) setTimeout(() => alert("Yutdingiz!"), 50);
+        };
+        draw();
+    </script>
+</html>

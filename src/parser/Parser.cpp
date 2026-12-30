@@ -3,376 +3,447 @@
 #include <stdexcept>
 #include <utility>
 
-Parser::Parser(const std::vector<Token> &tokens)
-    : tokens(tokens) {}
+Parser::Parser(std::vector<Token> tokens) : tokens(std::move(tokens)) {}
 
 const Token &Parser::peek() const { return tokens[current]; }
-const Token &Parser::previous() const { return tokens[current - 1]; }
+bool Parser::isAtEnd() const { return peek().type == TokenType::EndOfFile; }
 
-bool Parser::isAtEnd() const
+Token Parser::advance()
 {
-    return peek().type == TokenType::EndOfFile;
+    Token token = tokens[current];
+    if (!isAtEnd()) ++current;
+    return token;
 }
 
-const Token &Parser::advance()
+bool Parser::check(const std::string &symbol) const
 {
-    if (!isAtEnd())
-        current++;
-    return previous();
+    return peek().type == TokenType::Symbol && peek().value == symbol;
 }
 
-bool Parser::check(TokenType type) const
+bool Parser::match(const std::string &symbol)
 {
-    if (isAtEnd())
-        return type == TokenType::EndOfFile;
-    return peek().type == type;
-}
-
-bool Parser::match(TokenType type)
-{
-    if (!check(type))
-        return false;
+    if (!check(symbol)) return false;
     advance();
     return true;
 }
 
-const Token &Parser::consume(
-    TokenType type,
-    const std::string &message)
+bool Parser::match(TokenType type)
 {
-    if (check(type))
-        return advance();
-    error(peek(), message);
+    if (peek().type != type) return false;
+    advance();
+    return true;
 }
 
-[[noreturn]] void Parser::error(
-    const Token &token,
-    const std::string &message)
+void Parser::error(const std::string &message) const
 {
     throw std::runtime_error(
-        "Parser error at line " + std::to_string(token.line) +
-        ", column " + std::to_string(token.column) + ": " + message);
+        "line " + std::to_string(peek().line) + ", column " +
+        std::to_string(peek().column) + ": " + message);
+}
+
+void Parser::expect(const std::string &symbol)
+{
+    if (!match(symbol)) error("'" + symbol + "' expected");
+}
+
+std::string Parser::identifier(const std::string &what)
+{
+    if (peek().type != TokenType::Identifier) error(what + " expected");
+    return advance().value;
+}
+
+// Semicolons are optional: a new line or '}' also ends a statement.
+void Parser::endStatement()
+{
+    if (match(";")) return;
+    if (peek().newlineBefore || check("}") || isAtEnd()) return;
+    error("';' or new line expected");
+}
+
+NodePtr Parser::make(Kind kind, int line) const
+{
+    auto node = std::make_shared<Node>();
+    node->kind = kind;
+    node->line = line;
+    return node;
 }
 
 Program Parser::parse()
 {
     Program program;
-
     while (!isAtEnd())
-        program.statements.push_back(declaration());
-
+    {
+        if (match(";")) continue;
+        program.statements.push_back(statement());
+    }
     return program;
 }
 
-StmtPtr Parser::declaration()
+NodePtr Parser::block()
 {
-    if (match(TokenType::Function))
-        return functionDeclaration();
-
-    if (match(TokenType::Let))
-        return variableDeclaration(false);
-
-    if (match(TokenType::Const))
-        return variableDeclaration(true);
-
-    return statement();
+    NodePtr node = make(Kind::Block, peek().line);
+    expect("{");
+    while (!check("}") && !isAtEnd())
+    {
+        if (match(";")) continue;
+        node->kids.push_back(statement());
+    }
+    expect("}");
+    return node;
 }
 
-StmtPtr Parser::variableDeclaration(bool isConst)
+NodePtr Parser::loopBody()
 {
-    const Token &name = consume(TokenType::Identifier, "Variable name expected.");
-    consume(TokenType::Equal, "'=' expected after variable name.");
-
-    ExprPtr initializer = expression();
-
-    consume(TokenType::Semicolon, "';' expected after variable declaration.");
-
-    return std::make_unique<VariableDecl>(
-        name.value, isConst, std::move(initializer));
+    ++loopDepth;
+    NodePtr body = block();
+    --loopDepth;
+    return body;
 }
 
-StmtPtr Parser::functionDeclaration()
+NodePtr Parser::ifTail(int line)
 {
-    const Token &name = consume(TokenType::Identifier, "Function name expected.");
-    consume(TokenType::LeftParen, "'(' expected after function name.");
+    NodePtr node = make(Kind::If, line);
+    expect("(");
+    node->kids.push_back(expression());
+    expect(")");
+    node->kids.push_back(block());
 
-    std::vector<std::string> parameters;
+    int next = peek().line;
+    if (match(TokenType::ElseIf))
+        node->kids.push_back(ifTail(next));
+    else if (match(TokenType::Else))
+        node->kids.push_back(match(TokenType::If) ? ifTail(next) : block());
+    return node;
+}
 
-    if (!check(TokenType::RightParen))
+NodePtr Parser::functionRest(const std::string &name, int line)
+{
+    NodePtr node = make(Kind::Function, line);
+    node->text = name;
+    expect("(");
+    if (!check(")"))
     {
         do
         {
-            const Token &parameter =
-                consume(TokenType::Identifier, "Parameter name expected.");
-
-            for (const auto &existing : parameters)
-            {
-                if (existing == parameter.value)
-                    error(parameter, "Duplicate parameter: " + parameter.value);
-            }
-
-            parameters.push_back(parameter.value);
-        } while (match(TokenType::Comma));
+            std::string parameter = identifier("parameter name");
+            for (const auto &existing : node->params)
+                if (existing == parameter) error("duplicate parameter: " + parameter);
+            node->params.push_back(parameter);
+        } while (match(","));
     }
+    expect(")");
 
-    consume(TokenType::RightParen, "')' expected after parameters.");
-    consume(TokenType::LeftBrace, "'{' expected before function body.");
-
-    StmtPtr body = blockStatement();
-
-    return std::make_unique<FunctionDecl>(
-        name.value, std::move(parameters), std::move(body));
+    int savedLoops = loopDepth;
+    loopDepth = 0;
+    ++functionDepth;
+    if (match("=>"))
+    {
+        NodePtr body = make(Kind::Return, peek().line);
+        body->kids.push_back(expression());
+        node->kids.push_back(body);
+    }
+    else
+        node->kids.push_back(block());
+    --functionDepth;
+    loopDepth = savedLoops;
+    return node;
 }
 
-StmtPtr Parser::statement()
+// let / const / assignment / expression (without the terminator)
+NodePtr Parser::simpleStatement()
 {
-    if (match(TokenType::Print))
-        return printStatement();
+    int line = peek().line;
+    bool isConst = peek().type == TokenType::Const;
+
+    if (match(TokenType::Let) || match(TokenType::Const))
+    {
+        NodePtr node = make(Kind::Let, line);
+        node->isConst = isConst;
+        node->text = identifier("variable name");
+        expect("=");
+        node->kids.push_back(expression());
+        return node;
+    }
+
+    NodePtr target = expression();
+
+    if (check("=") || check("+=") || check("-=") || check("*=") || check("/=") || check("%="))
+    {
+        if (target->kind != Kind::Variable && target->kind != Kind::Index && target->kind != Kind::Member)
+            error("cannot assign to this expression");
+        NodePtr node = make(Kind::Assign, line);
+        node->text = advance().value;
+        node->kids = {target, expression()};
+        return node;
+    }
+
+    NodePtr node = make(Kind::ExprStmt, line);
+    node->kids.push_back(target);
+    return node;
+}
+
+NodePtr Parser::statement()
+{
+    int line = peek().line;
+
+    if (check("{")) return block();
+
+    if (peek().type == TokenType::Function && tokens[current + 1].type == TokenType::Identifier)
+    {
+        advance();
+        NodePtr node = make(Kind::FuncDecl, line);
+        node->text = identifier("function name");
+        node->kids.push_back(functionRest(node->text, line));
+        return node;
+    }
+
+    if (match(TokenType::If)) return ifTail(line);
+
+    if (match(TokenType::While))
+    {
+        NodePtr node = make(Kind::While, line);
+        expect("(");
+        node->kids.push_back(expression());
+        expect(")");
+        node->kids.push_back(loopBody());
+        return node;
+    }
+
+    if (match(TokenType::For))
+    {
+        expect("(");
+        // for (x in items)
+        if (peek().type == TokenType::Identifier && tokens[current + 1].type == TokenType::In)
+        {
+            NodePtr node = make(Kind::ForIn, line);
+            node->text = advance().value;
+            advance();
+            node->kids.push_back(expression());
+            expect(")");
+            node->kids.push_back(loopBody());
+            return node;
+        }
+        // for (init; condition; step)
+        NodePtr node = make(Kind::For, line);
+        node->kids.push_back(check(";") ? nullptr : simpleStatement());
+        expect(";");
+        node->kids.push_back(check(";") ? nullptr : expression());
+        expect(";");
+        node->kids.push_back(check(")") ? nullptr : simpleStatement());
+        expect(")");
+        node->kids.push_back(loopBody());
+        return node;
+    }
+
+    if (peek().type == TokenType::Break || peek().type == TokenType::Continue)
+    {
+        if (loopDepth == 0) error("'break' and 'continue' only work inside a loop");
+        NodePtr node = make(advance().type == TokenType::Break ? Kind::Break : Kind::Continue, line);
+        endStatement();
+        return node;
+    }
 
     if (match(TokenType::Return))
-        return returnStatement();
-
-    if (match(TokenType::If))
-        return ifStatement();
-
-    if (match(TokenType::LeftBrace))
-        return blockStatement();
-
-    if (check(TokenType::Identifier))
     {
-        ExprPtr expr = expression();
-        if (dynamic_cast<FunctionCallExpr *>(expr.get()) == nullptr)
-            error(previous(), "Only function calls can be used as expression statements.");
-        consume(TokenType::Semicolon, "';' expected after function call.");
-        return std::make_unique<ExpressionStmt>(std::move(expr));
+        if (functionDepth == 0) error("'return' only works inside a function");
+        NodePtr node = make(Kind::Return, line);
+        if (!(check(";") || check("}") || isAtEnd() || peek().newlineBefore))
+            node->kids.push_back(expression());
+        endStatement();
+        return node;
     }
 
-    error(peek(), "Unknown statement.");
-}
-
-StmtPtr Parser::printStatement()
-{
-    consume(TokenType::LeftParen, "'(' expected after print.");
-    ExprPtr value = expression();
-    consume(TokenType::RightParen, "')' expected after print value.");
-    consume(TokenType::Semicolon, "';' expected after print.");
-
-    return std::make_unique<PrintStmt>(std::move(value));
-}
-
-StmtPtr Parser::returnStatement()
-{
-    if (check(TokenType::Semicolon))
-        error(peek(), "A return value is required in this version.");
-
-    ExprPtr value = expression();
-    consume(TokenType::Semicolon, "';' expected after return value.");
-
-    return std::make_unique<ReturnStmt>(std::move(value));
-}
-
-StmtPtr Parser::ifStatement()
-{
-    return ifStatementTail();
-}
-
-StmtPtr Parser::ifStatementTail()
-{
-    consume(TokenType::LeftParen, "'(' expected after if/elseif.");
-    ExprPtr condition = expression();
-    consume(TokenType::RightParen, "')' expected after condition.");
-    consume(TokenType::LeftBrace, "'{' expected after if condition.");
-
-    StmtPtr thenBranch = blockStatement();
-    StmtPtr elseBranch = nullptr;
-
-    if (match(TokenType::ElseIf))
+    if (match(TokenType::Throw))
     {
-        elseBranch = ifStatementTail();
-    }
-    else if (match(TokenType::Else))
-    {
-        if (match(TokenType::If))
-            elseBranch = ifStatementTail();
-        else if (match(TokenType::LeftBrace))
-            elseBranch = blockStatement();
-        else
-            error(peek(), "'{' or 'if' expected after else.");
+        NodePtr node = make(Kind::Throw, line);
+        node->kids.push_back(expression());
+        endStatement();
+        return node;
     }
 
-    return std::make_unique<IfStmt>(
-        std::move(condition), std::move(thenBranch), std::move(elseBranch));
-}
-
-StmtPtr Parser::blockStatement()
-{
-    std::vector<StmtPtr> statements;
-
-    while (!check(TokenType::RightBrace) && !isAtEnd())
-        statements.push_back(declaration());
-
-    consume(TokenType::RightBrace, "'}' expected after block.");
-    return std::make_unique<BlockStmt>(std::move(statements));
-}
-
-ExprPtr Parser::expression() { return logicalOr(); }
-
-ExprPtr Parser::logicalOr()
-{
-    ExprPtr expr = logicalAnd();
-
-    while (match(TokenType::Or))
+    if (match(TokenType::Try))
     {
-        std::string op = previous().value;
-        ExprPtr right = logicalAnd();
-        expr = std::make_unique<BinaryExpr>(
-            std::move(expr), op, std::move(right));
+        NodePtr node = make(Kind::Try, line);
+        node->kids.push_back(block());
+        if (!match(TokenType::Catch)) error("'catch' expected");
+        expect("(");
+        node->text = identifier("error name");
+        expect(")");
+        node->kids.push_back(block());
+        return node;
     }
 
-    return expr;
-}
-
-ExprPtr Parser::logicalAnd()
-{
-    ExprPtr expr = equality();
-
-    while (match(TokenType::And))
+    if (match(TokenType::Import))
     {
-        std::string op = previous().value;
-        ExprPtr right = equality();
-        expr = std::make_unique<BinaryExpr>(
-            std::move(expr), op, std::move(right));
+        if (peek().type != TokenType::String) error("file name in quotes expected");
+        NodePtr node = make(Kind::Import, line);
+        node->text = advance().value;
+        endStatement();
+        return node;
     }
 
-    return expr;
+    NodePtr node = simpleStatement();
+    endStatement();
+    return node;
 }
 
-ExprPtr Parser::equality()
+NodePtr Parser::expression() { return binary(0); }
+
+// Precedence climbing: or, and, equality, comparison, +-, */%
+NodePtr Parser::binary(int level)
 {
-    ExprPtr expr = comparison();
+    if (level == 6) return unary();
 
-    while (match(TokenType::EqualEqual) || match(TokenType::BangEqual))
+    NodePtr left = binary(level + 1);
+    while (true)
     {
-        std::string op = previous().value;
-        ExprPtr right = comparison();
-        expr = std::make_unique<BinaryExpr>(
-            std::move(expr), op, std::move(right));
-    }
-
-    return expr;
-}
-
-ExprPtr Parser::comparison()
-{
-    ExprPtr expr = term();
-
-    while (match(TokenType::Greater) ||
-           match(TokenType::GreaterEqual) ||
-           match(TokenType::Less) ||
-           match(TokenType::LessEqual))
-    {
-        std::string op = previous().value;
-        ExprPtr right = term();
-        expr = std::make_unique<BinaryExpr>(
-            std::move(expr), op, std::move(right));
-    }
-
-    return expr;
-}
-
-ExprPtr Parser::term()
-{
-    ExprPtr expr = factor();
-
-    while (match(TokenType::Plus) || match(TokenType::Minus))
-    {
-        std::string op = previous().value;
-        ExprPtr right = factor();
-        expr = std::make_unique<BinaryExpr>(
-            std::move(expr), op, std::move(right));
-    }
-
-    return expr;
-}
-
-ExprPtr Parser::factor()
-{
-    ExprPtr expr = unary();
-
-    while (match(TokenType::Star) || match(TokenType::Slash))
-    {
-        std::string op = previous().value;
-        ExprPtr right = unary();
-        expr = std::make_unique<BinaryExpr>(
-            std::move(expr), op, std::move(right));
-    }
-
-    return expr;
-}
-
-ExprPtr Parser::unary()
-{
-    if (match(TokenType::Bang) || match(TokenType::Minus))
-    {
-        std::string op = previous().value;
-        ExprPtr right = unary();
-        return std::make_unique<UnaryExpr>(op, std::move(right));
-    }
-
-    return primary();
-}
-
-ExprPtr Parser::primary()
-{
-    if (match(TokenType::Number))
-        return std::make_unique<LiteralExpr>(previous().value, false);
-
-    if (match(TokenType::String))
-        return std::make_unique<LiteralExpr>(previous().value, true);
-
-    if (match(TokenType::True))
-        return std::make_unique<BooleanExpr>(true);
-
-    if (match(TokenType::False))
-        return std::make_unique<BooleanExpr>(false);
-
-    if (match(TokenType::Identifier))
-    {
-        std::string name = previous().value;
-
-        if (!match(TokenType::LeftParen))
-            return std::make_unique<VariableExpr>(std::move(name));
-
-        std::vector<ExprPtr> arguments;
-
-        if (!check(TokenType::RightParen))
+        const Token &t = peek();
+        const std::string &v = t.value;
+        bool symbol = t.type == TokenType::Symbol;
+        bool hit = false;
+        switch (level)
         {
-            do
-            {
-                arguments.push_back(expression());
-            } while (match(TokenType::Comma));
+        case 0: hit = t.type == TokenType::Or || (symbol && v == "||"); break;
+        case 1: hit = t.type == TokenType::And || (symbol && v == "&&"); break;
+        case 2: hit = symbol && (v == "==" || v == "!="); break;
+        case 3: hit = (symbol && (v == "<" || v == ">" || v == "<=" || v == ">=")) || t.type == TokenType::In; break;
+        case 4: hit = symbol && (v == "+" || v == "-"); break;
+        default: hit = symbol && (v == "*" || v == "/" || v == "%"); break;
         }
+        if (!hit) return left;
 
-        consume(TokenType::RightParen, "')' expected after function arguments.");
-
-        return std::make_unique<FunctionCallExpr>(
-            std::move(name), std::move(arguments));
+        NodePtr node = make(level < 2 ? Kind::Logical : Kind::Binary, t.line);
+        node->text = level == 0 ? "or" : level == 1 ? "and" : v;
+        advance();
+        NodePtr right = binary(level + 1);
+        node->kids = {left, right};
+        left = node;
     }
+}
 
-    if (match(TokenType::Input))
+NodePtr Parser::unary()
+{
+    if (check("!") || check("-") || peek().type == TokenType::Not)
     {
-        consume(TokenType::LeftParen, "'(' expected after input.");
-        ExprPtr prompt = expression();
-        consume(TokenType::RightParen, "')' expected after input prompt.");
-        return std::make_unique<InputExpr>(std::move(prompt));
+        NodePtr node = make(Kind::Unary, peek().line);
+        node->text = advance().value == "-" ? "-" : "!";
+        node->kids.push_back(unary());
+        return node;
     }
+    return postfix();
+}
 
-    if (match(TokenType::LeftParen))
+NodePtr Parser::postfix()
+{
+    NodePtr expr = primary();
+    while (true)
     {
-        ExprPtr expr = expression();
-        consume(TokenType::RightParen, "')' expected after expression.");
-        return expr;
+        int line = peek().line;
+        // '(' and '[' must be on the same line, because ';' is optional.
+        if (!peek().newlineBefore && match("("))
+        {
+            NodePtr node = make(Kind::Call, line);
+            node->kids.push_back(expr);
+            while (!check(")"))
+            {
+                node->kids.push_back(expression());
+                if (!match(",")) break;
+            }
+            expect(")");
+            expr = node;
+        }
+        else if (!peek().newlineBefore && match("["))
+        {
+            NodePtr node = make(Kind::Index, line);
+            node->kids = {expr, expression()};
+            expect("]");
+            expr = node;
+        }
+        else if (match("."))
+        {
+            NodePtr node = make(Kind::Member, line);
+            node->text = identifier("member name");
+            node->kids.push_back(expr);
+            expr = node;
+        }
+        else
+            return expr;
     }
+}
 
-    error(peek(), "Expression expected.");
+NodePtr Parser::primary()
+{
+    int line = peek().line;
+
+    if (peek().type == TokenType::Number)
+    {
+        NodePtr node = make(Kind::Number, line);
+        try { node->number = std::stod(peek().value); }
+        catch (const std::exception &) { error("number is too large"); }
+        advance();
+        return node;
+    }
+    if (peek().type == TokenType::String)
+    {
+        NodePtr node = make(Kind::String, line);
+        node->text = advance().value;
+        return node;
+    }
+    if (peek().type == TokenType::True || peek().type == TokenType::False)
+    {
+        NodePtr node = make(Kind::Bool, line);
+        node->number = advance().type == TokenType::True ? 1 : 0;
+        return node;
+    }
+    if (match(TokenType::Null)) return make(Kind::Null, line);
+    if (peek().type == TokenType::Foreign)
+    {
+        NodePtr node = make(Kind::Foreign, line);
+        Token token = advance();
+        node->text = token.value;
+        node->params = {token.code};
+        return node;
+    }
+    if (match(TokenType::Function)) return functionRest("anonymous", line);
+    if (peek().type == TokenType::Identifier)
+    {
+        NodePtr node = make(Kind::Variable, line);
+        node->text = advance().value;
+        return node;
+    }
+    if (match("("))
+    {
+        NodePtr node = expression();
+        expect(")");
+        return node;
+    }
+    if (match("["))
+    {
+        NodePtr node = make(Kind::ListLit, line);
+        while (!check("]"))
+        {
+            node->kids.push_back(expression());
+            if (!match(",")) break;
+        }
+        expect("]");
+        return node;
+    }
+    if (match("{"))
+    {
+        NodePtr node = make(Kind::MapLit, line);
+        while (!check("}"))
+        {
+            NodePtr key = make(Kind::String, peek().line);
+            if (peek().type != TokenType::Identifier && peek().type != TokenType::String)
+                error("map key expected");
+            key->text = advance().value;
+            expect(":");
+            node->kids.push_back(key);
+            node->kids.push_back(expression());
+            if (!match(",")) break;
+        }
+        expect("}");
+        return node;
+    }
+    error("expression expected");
 }

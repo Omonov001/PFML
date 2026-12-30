@@ -1,75 +1,103 @@
-
 #include "lexer/Lexer.hpp"
 #include "parser/Parser.hpp"
 #include "runtime/Runtime.hpp"
 
-#include <iostream>
+#include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 #include <string>
-#include <utility>
-#include <exception>
+
+namespace
+{
+    const char *const version = "PFML 10.0.0";
+
+    void report(const std::exception &error)
+    {
+        std::cerr << "[PFML Error] ";
+        if (auto pfml = dynamic_cast<const PfmlError *>(&error); pfml && pfml->line)
+            std::cerr << "line " << pfml->line << ": ";
+        std::cerr << error.what() << '\n';
+    }
+
+    // true while brackets are still open, so the REPL keeps reading
+    bool isOpen(const std::string &source)
+    {
+        int depth = 0;
+        try
+        {
+            for (const Token &t : Lexer(source).tokenize())
+            {
+                if (t.type != TokenType::Symbol) continue;
+                if (t.value == "{" || t.value == "(" || t.value == "[") ++depth;
+                if (t.value == "}" || t.value == ")" || t.value == "]") --depth;
+            }
+        }
+        catch (const std::exception &error)
+        {
+            // an unclosed <lang> block: keep reading lines
+            return std::string(error.what()).find("missing </") != std::string::npos;
+        }
+        return depth > 0;
+    }
+
+    int repl()
+    {
+        std::cout << version << "  (type 'exit' to quit)\n";
+        Runtime runtime;
+        std::string source, line;
+        while (std::cout << (source.empty() ? ">>> " : "... ") && std::getline(std::cin, line))
+        {
+            if (source.empty() && line == "exit") break;
+            source += line + "\n";
+            if (isOpen(source)) continue;
+            try
+            {
+                Parser parser(Lexer(source).tokenize());
+                runtime.run(parser.parse(), true);
+            }
+            catch (const std::exception &error) { report(error); }
+            source.clear();
+        }
+        return 0;
+    }
+}
 
 int main(int argc, char *argv[])
 {
-    std::cout << "PFML Language v0.4.0\n";
+    if (argc < 2) return repl();
 
-    // Check command-line arguments
-    if (argc < 2)
+    const std::filesystem::path path = argv[1];
+    if (path.string() == "--version")
     {
-        std::cout << "Usage: pfml <file.pfml>\n";
-        return 1;
+        std::cout << version << '\n';
+        return 0;
     }
-
-    const std::string filePath = argv[1];
-
-    // Check file extension
-    if (
-        filePath.size() < 5 ||
-        filePath.substr(filePath.size() - 5) != ".pfml")
+    if (path.extension() != ".pfml")
     {
         std::cerr << "[PFML Error] Expected a .pfml file.\n";
         return 1;
     }
 
-    // Open source file
-    std::ifstream file(filePath);
-
-    if (!file.is_open())
+    std::ifstream file(path);
+    if (!file)
     {
-        std::cerr << "[PFML Error] Cannot open file: "
-                  << filePath << '\n';
+        std::cerr << "[PFML Error] Cannot open file: " << path.string() << '\n';
         return 1;
     }
-
-    // Read source code
     std::stringstream buffer;
     buffer << file.rdbuf();
 
-    const std::string source = buffer.str();
-    file.close();
-
     try
     {
-        // Lexer
-        Lexer lexer(source);
-        auto tokens = lexer.tokenize();
-
-        // Parser
-        Parser parser(std::move(tokens));
-        Program program = parser.parse();
-
-        // Runtime
-        Runtime runtime;
-        runtime.run(program);
+        Parser parser(Lexer(buffer.str()).tokenize());
+        Runtime runtime(path.has_parent_path() ? path.parent_path().string() : ".");
+        runtime.run(parser.parse());
     }
     catch (const std::exception &error)
     {
-        std::cerr << "[PFML Error] "
-                  << error.what() << '\n';
-
+        report(error);
         return 1;
     }
-
     return 0;
 }

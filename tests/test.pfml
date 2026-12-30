@@ -1,0 +1,58 @@
+let x = 5
+x += 10
+x %= 4
+assert(x == 3, "assignment")
+
+let total = 0
+for (let i = 0; i < 10; i += 1) {
+    if (i == 3) { continue }
+    if (i == 6) { break }
+    total += i
+}
+assert(total == 12, "for")
+
+let n = 0
+while (n < 4) { n += 1 }
+assert(n == 4, "while")
+
+let nums = [3, 1, 2]
+nums.push(4)
+assert(nums.len() == 4 and nums[-1] == 4, "list")
+assert(str(sort(nums)) == "[1, 2, 3, 4]", "sort")
+assert(str(nums.map(fn(v) => v * 2)) == "[6, 2, 4, 8]", "map")
+assert(nums.filter(fn(v) => v > 2).len() == 2, "filter")
+assert(reduce(nums, fn(a, b) => a + b, 0) == 10, "reduce")
+
+let user = {name: "Ismoil", age: 17}
+user.age += 1
+assert(user["age"] == 18 and "name" in user, "map value")
+
+function counter() {
+    let count = 0
+    return fn() {
+        count += 1
+        return count
+    }
+}
+let next = counter()
+next()
+assert(next() == 2, "closure")
+
+assert(factorial(5) == 120, "recursion and hoisting")
+function factorial(k) {
+    if (k <= 1) { return 1 }
+    return k * factorial(k - 1)
+}
+
+let caught = ""
+try { throw "boom" } catch (e) { caught = e }
+assert(caught == "boom", "throw")
+try { let z = 1 / 0 } catch (e) { caught = e }
+assert(caught == "division by zero", "runtime error")
+
+assert("Yosh: " + 17 == "Yosh: 17", "concat")
+assert(str(1234567) == "1234567", "number format")
+assert(num("2.5") * 2 == 5, "num")
+assert("a,b".split(",").join("-") == "a-b", "strings")
+
+print("All tests passed")

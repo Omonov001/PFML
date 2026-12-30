@@ -2,7 +2,7 @@
   "name": "pfml-language",
   "displayName": "PFML Language Support",
   "description": "Syntax highlighting and autocomplete for PFML.",
-  "version": "0.3.0",
+  "version": "10.0.1",
   "publisher": "platform",
   "engines": {
     "vscode": "^1.85.0"
@@ -22,14 +22,28 @@
         "extensions": [
           ".pfml"
         ],
-        "configuration": "./language-configuration.json"
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/pfml.svg",
+          "dark": "./icons/pfml.svg"
+        }
       }
     ],
     "grammars": [
       {
         "language": "pfml",
         "scopeName": "source.pfml",
-        "path": "./syntaxes/pfml.tmLanguage.json"
+        "path": "./syntaxes/pfml.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.cpp": "cpp",
+          "meta.embedded.block.c": "c",
+          "meta.embedded.block.cs": "csharp",
+          "meta.embedded.block.java": "java",
+          "meta.embedded.block.js": "javascript",
+          "meta.embedded.block.ts": "typescript",
+          "meta.embedded.block.py": "python",
+          "meta.embedded.block.html": "html"
+        }
       }
     ],
     "snippets": [
@@ -37,6 +51,18 @@
         "language": "pfml",
         "path": "./snippets/pfml.json"
       }
-    ]
+    ],
+    "configurationDefaults": {
+      "[pfml]": {
+        "editor.tabCompletion": "on",
+        "editor.snippetSuggestions": "top",
+        "editor.quickSuggestions": {
+          "other": true,
+          "comments": false,
+          "strings": false
+        },
+        "editor.autoClosingBrackets": "always"
+      }
+    }
   }
 }

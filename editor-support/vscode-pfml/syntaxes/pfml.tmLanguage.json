@@ -1,9 +1,266 @@
 {
+  "name": "PFML",
   "scopeName": "source.pfml",
   "patterns": [
     {
-      "name": "comment.line.double-slash.pfml",
-      "match": "//.*$"
+      "begin": "(<)(cpp|c\\+\\+)(>)",
+      "end": "(</)(cpp|c\\+\\+)(>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "contentName": "meta.embedded.block.cpp",
+      "patterns": [
+        {
+          "include": "source.cpp"
+        }
+      ]
+    },
+    {
+      "begin": "(<)(c)(>)",
+      "end": "(</)(c)(>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "contentName": "meta.embedded.block.c",
+      "patterns": [
+        {
+          "include": "source.c"
+        }
+      ]
+    },
+    {
+      "begin": "(<)(cs|csharp|c#)(>)",
+      "end": "(</)(cs|csharp|c#)(>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "contentName": "meta.embedded.block.cs",
+      "patterns": [
+        {
+          "include": "source.cs"
+        }
+      ]
+    },
+    {
+      "begin": "(<)(java)(>)",
+      "end": "(</)(java)(>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "contentName": "meta.embedded.block.java",
+      "patterns": [
+        {
+          "include": "source.java"
+        }
+      ]
+    },
+    {
+      "begin": "(<)(js)(>)",
+      "end": "(</)(js)(>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "contentName": "meta.embedded.block.js",
+      "patterns": [
+        {
+          "include": "source.js"
+        }
+      ]
+    },
+    {
+      "begin": "(<)(ts)(>)",
+      "end": "(</)(ts)(>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "contentName": "meta.embedded.block.ts",
+      "patterns": [
+        {
+          "include": "source.ts"
+        }
+      ]
+    },
+    {
+      "begin": "(<)(py|python)(>)",
+      "end": "(</)(py|python)(>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "contentName": "meta.embedded.block.py",
+      "patterns": [
+        {
+          "include": "source.python"
+        }
+      ]
+    },
+    {
+      "begin": "(<)(html)(>)",
+      "end": "^\\s*(</)(html)(>)|(</)(html)(>)(?=\\s*$)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.pfml"
+        },
+        "2": {
+          "name": "entity.name.tag.pfml"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.pfml"
+        }
+      },
+      "contentName": "meta.embedded.block.html",
+      "patterns": [
+        {
+          "include": "text.html.basic"
+        }
+      ]
+    },
+    {
+      "name": "comment.line.pfml",
+      "match": "(//|#).*$"
     },
     {
       "name": "string.quoted.double.pfml",
@@ -17,59 +274,47 @@
       ]
     },
     {
+      "name": "string.quoted.single.pfml",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.pfml",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
       "name": "keyword.control.pfml",
-      "match": "\\b(if|else)\\b"
+      "match": "\\b(if|else|elseif|while|for|in|break|continue|return|try|catch|throw|import)\\b"
     },
     {
       "name": "storage.type.pfml",
-      "match": "\\b(let|const)\\b"
+      "match": "\\b(let|const|function|fn)\\b"
     },
     {
-      "name": "constant.language.boolean.pfml",
-      "match": "\\b(true|false)\\b"
+      "name": "constant.language.pfml",
+      "match": "\\b(true|false|null)\\b"
     },
     {
-      "name": "support.function.pfml",
-      "match": "\\b(print|input)\\b(?=\\s*\\()"
+      "name": "keyword.operator.logical.pfml",
+      "match": "&&|\\|\\||!(?!=)|\\b(and|or|not)\\b"
     },
     {
-      "name": "variable.other.pfml",
-      "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b"
+      "name": "entity.name.function.pfml",
+      "match": "\\b[a-zA-Z_]\\w*(?=\\s*\\()"
     },
     {
       "name": "constant.numeric.pfml",
       "match": "\\b\\d+(\\.\\d+)?\\b"
     },
     {
-      "name": "keyword.operator.logical.pfml",
-      "match": "&&|\\|\\||\\b(and|or)\\b"
+      "name": "variable.other.pfml",
+      "match": "\\b[a-zA-Z_]\\w*\\b"
     },
     {
-      "name": "keyword.operator.comparison.pfml",
-      "match": "==|!=|>=|<=|[<>]"
-    },
-    {
-      "name": "keyword.operator.arithmetic.pfml",
-      "match": "[+*/%\\-]"
-    },
-    {
-      "name": "keyword.operator.assignment.pfml",
-      "match": "="
-    },
-    {
-      "name": "punctuation.section.block.begin.pfml",
-      "match": "\\{"
-    },
-    {
-      "name": "punctuation.section.block.end.pfml",
-      "match": "\\}"
-    },
-    {
-      "name": "punctuation.pfml",
-      "match": "[();,]"
+      "name": "keyword.operator.pfml",
+      "match": "=>|==|!=|>=|<=|[-+*/%<>=]=?"
     }
-  ],
-  "repository": {},
-  "fileTypes": ["pfml"],
-  "name": "PFML"
+  ]
 }

@@ -36,3 +36,6 @@ desktop.ini
 *.tmp
 *.bak
 *.swp
+
+pfml_page_*.html
+*.vsix

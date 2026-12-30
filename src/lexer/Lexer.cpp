@@ -2,364 +2,168 @@
 #include "tooling/LanguageDefinition.hpp"
 
 #include <cctype>
+#include <stdexcept>
+#include <utility>
 
-Lexer::Lexer(const std::string &source)
-    : source(source) {}
-
-bool Lexer::isAtEnd() const
+namespace
 {
-    return position >= source.length();
-}
-
-char Lexer::current() const
-{
-    if (isAtEnd())
-        return '\0';
-    return source[position];
-}
-
-char Lexer::peek() const
-{
-    if (position + 1 >= source.length())
-        return '\0';
-    return source[position + 1];
-}
-
-char Lexer::advance()
-{
-    if (isAtEnd())
-        return '\0';
-
-    char c = source[position++];
-
-    if (c == '\n')
+    // True when a value may start here, so '<' cannot be a comparison.
+    bool canStartBlock(const std::vector<Token> &tokens, bool newline)
     {
-        line++;
-        column = 1;
-    }
-    else
-    {
-        column++;
-    }
-
-    return c;
-}
-
-void Lexer::addToken(TokenType type, const std::string &value)
-{
-    tokens.push_back({type, value, line, column});
-}
-
-void Lexer::skipWhitespace()
-{
-    while (!isAtEnd())
-    {
-        char c = current();
-
-        if (std::isspace(static_cast<unsigned char>(c)))
-        {
-            advance();
-        }
-        else if (c == '/' && peek() == '/')
-        {
-            while (!isAtEnd() && current() != '\n')
-                advance();
-        }
-        else
-        {
-            break;
-        }
+        if (tokens.empty() || newline) return true;
+        const Token &last = tokens.back();
+        if (last.type == TokenType::Identifier || last.type == TokenType::Number ||
+            last.type == TokenType::String || last.type == TokenType::True ||
+            last.type == TokenType::False || last.type == TokenType::Null ||
+            last.type == TokenType::Foreign)
+            return false;
+        return last.value != ")" && last.value != "]" && last.value != "}";
     }
 }
 
-void Lexer::scanIdentifier()
-{
-    std::string value;
-
-    while (!isAtEnd() &&
-           (std::isalnum(static_cast<unsigned char>(current())) ||
-            current() == '_'))
-    {
-        value += advance();
-    }
-
-    const KeywordDefinition *keyword =
-        LanguageDefinition::findKeyword(value);
-
-    if (keyword != nullptr)
-        addToken(keyword->tokenType, value);
-    else
-        addToken(TokenType::Identifier, value);
-}
-
-void Lexer::scanNumber()
-{
-    std::string value;
-    bool hasDecimal = false;
-
-    while (!isAtEnd())
-    {
-        char c = current();
-
-        if (std::isdigit(static_cast<unsigned char>(c)))
-        {
-            value += advance();
-        }
-        else if (c == '.' && !hasDecimal &&
-                 std::isdigit(static_cast<unsigned char>(peek())))
-        {
-            hasDecimal = true;
-            value += advance();
-        }
-        else
-        {
-            break;
-        }
-    }
-
-    addToken(TokenType::Number, value);
-}
-
-void Lexer::scanString()
-{
-    advance();
-    std::string value;
-
-    while (!isAtEnd() && current() != '"')
-    {
-        char c = advance();
-
-        if (c == '\\' && !isAtEnd())
-        {
-            char next = advance();
-
-            if (next == 'n')
-                value += '\n';
-            else if (next == 't')
-                value += '\t';
-            else if (next == '"')
-                value += '"';
-            else if (next == '\\')
-                value += '\\';
-            else
-            {
-                value += '\\';
-                value += next;
-            }
-        }
-        else
-        {
-            value += c;
-        }
-    }
-
-    if (isAtEnd())
-    {
-        addToken(TokenType::Unknown, "Unterminated string");
-        return;
-    }
-
-    advance();
-    addToken(TokenType::String, value);
-}
+Lexer::Lexer(std::string source) : source(std::move(source)) {}
 
 std::vector<Token> Lexer::tokenize()
 {
-    while (!isAtEnd())
+    std::vector<Token> tokens;
+    std::size_t pos = 0;
+    int line = 1;
+    int column = 1;
+    bool newline = false;
+
+    auto at = [&](std::size_t i) { return i < source.size() ? source[i] : '\0'; };
+    auto advance = [&]() {
+        char c = source[pos++];
+        if (c == '\n') { ++line; column = 1; newline = true; }
+        else ++column;
+        return c;
+    };
+    auto isDigit = [](char c) { return std::isdigit(static_cast<unsigned char>(c)) != 0; };
+    auto isWord = [](char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0 || c == '_'; };
+
+    // Skip a UTF-8 byte order mark (common with Windows editors).
+    if (source.rfind("\xEF\xBB\xBF", 0) == 0)
+        pos = 3;
+
+    while (pos < source.size())
     {
-        skipWhitespace();
+        char c = source[pos];
 
-        if (isAtEnd())
-            break;
+        if (std::isspace(static_cast<unsigned char>(c))) { advance(); continue; }
 
-        char c = current();
-
-        if (std::isalpha(static_cast<unsigned char>(c)) || c == '_')
+        if (c == '#' || (c == '/' && at(pos + 1) == '/'))
         {
-            scanIdentifier();
+            while (pos < source.size() && source[pos] != '\n') advance();
             continue;
         }
 
-        if (std::isdigit(static_cast<unsigned char>(c)))
+        Token token{TokenType::Symbol, "", line, column, newline};
+        newline = false;
+
+        // <cpp> ... </cpp> and friends: keep the body exactly as written
+        if (c == '<' && canStartBlock(tokens, token.newlineBefore))
         {
-            scanNumber();
-            continue;
+            static const char *const languages[] = {
+                "cpp", "c++", "c", "cs", "csharp", "c#", "java", "js", "ts", "py", "python", "html"};
+            for (const char *language : languages)
+            {
+                const std::string open = "<" + std::string(language) + ">";
+                if (source.compare(pos, open.size(), open) != 0) continue;
+
+                const std::string close = "</" + std::string(language) + ">";
+                const std::size_t start = pos + open.size();
+                std::size_t end = start;
+                int depth = 1; // <html> may contain its own <html lang="..">
+                for (; end < source.size(); ++end)
+                {
+                    if (source.compare(end, close.size(), close) == 0)
+                    {
+                        if (--depth == 0) break;
+                    }
+                    else if (source.compare(end, open.size() - 1, open, 0, open.size() - 1) == 0)
+                    {
+                        char after = at(end + open.size() - 1);
+                        if (after == '>' || std::isspace(static_cast<unsigned char>(after))) ++depth;
+                    }
+                }
+                if (depth != 0)
+                    throw std::runtime_error("line " + std::to_string(line) + ": missing " + close);
+
+                token.type = TokenType::Foreign;
+                token.value = language;
+                token.code = source.substr(start, end - start);
+                while (pos < end + close.size()) advance();
+                newline = false;
+                break;
+            }
+            if (token.type == TokenType::Foreign)
+            {
+                tokens.push_back(token);
+                continue;
+            }
         }
 
-        if (c == '"')
+        if (isDigit(c))
         {
-            scanString();
-            continue;
+            token.type = TokenType::Number;
+            while (isDigit(at(pos))) token.value += advance();
+            if (at(pos) == '.' && isDigit(at(pos + 1)))
+            {
+                token.value += advance();
+                while (isDigit(at(pos))) token.value += advance();
+            }
+        }
+        else if (isWord(c))
+        {
+            while (isWord(at(pos))) token.value += advance();
+            const KeywordDefinition *keyword = LanguageDefinition::findKeyword(token.value);
+            token.type = keyword ? keyword->tokenType : TokenType::Identifier;
+        }
+        else if (c == '"' || c == '\'')
+        {
+            token.type = TokenType::String;
+            char quote = advance();
+            while (pos < source.size() && source[pos] != quote)
+            {
+                char next = advance();
+                if (next == '\\' && pos < source.size())
+                {
+                    char e = advance();
+                    if (e == 'n') token.value += '\n';
+                    else if (e == 't') token.value += '\t';
+                    else if (e == '"' || e == '\'' || e == '\\') token.value += e;
+                    else { token.value += '\\'; token.value += e; }
+                }
+                else token.value += next;
+            }
+            if (pos >= source.size())
+                throw std::runtime_error("line " + std::to_string(token.line) + ": unterminated string");
+            advance();
+        }
+        else
+        {
+            static const char *const pairs[] = {"==", "!=", "<=", ">=", "&&", "||", "+=", "-=", "*=", "/=", "%=", "=>"};
+            for (const char *pair : pairs)
+            {
+                if (c == pair[0] && at(pos + 1) == pair[1])
+                {
+                    token.value = pair;
+                    advance();
+                    advance();
+                    break;
+                }
+            }
+            if (token.value.empty())
+            {
+                if (std::string("+-*/%=<>!(){}[],;.:").find(c) == std::string::npos)
+                    throw std::runtime_error("line " + std::to_string(line) + ": unexpected character '" + std::string(1, c) + "'");
+                token.value = std::string(1, advance());
+            }
         }
 
-        switch (c)
-        {
-        case '=':
-            advance();
-            if (current() == '=')
-            {
-                advance();
-                addToken(TokenType::EqualEqual, "==");
-            }
-            else
-                addToken(TokenType::Equal, "=");
-            break;
-
-        case '!':
-            advance();
-            if (current() == '=')
-            {
-                advance();
-                addToken(TokenType::BangEqual, "!=");
-            }
-            else
-                addToken(TokenType::Bang, "!");
-            break;
-
-        case '&':
-            advance();
-            if (current() == '&')
-            {
-                advance();
-                addToken(TokenType::And, "&&");
-            }
-            else
-                addToken(TokenType::Unknown, "&");
-            break;
-
-        case '|':
-            advance();
-            if (current() == '|')
-            {
-                advance();
-                addToken(TokenType::Or, "||");
-            }
-            else
-                addToken(TokenType::Unknown, "|");
-            break;
-
-        case '>':
-            advance();
-            if (current() == '=')
-            {
-                advance();
-                addToken(TokenType::GreaterEqual, ">=");
-            }
-            else
-                addToken(TokenType::Greater, ">");
-            break;
-
-        case '<':
-            advance();
-            if (current() == '=')
-            {
-                advance();
-                addToken(TokenType::LessEqual, "<=");
-            }
-            else
-                addToken(TokenType::Less, "<");
-            break;
-
-        case '+':
-            advance();
-            addToken(TokenType::Plus, "+");
-            break;
-
-        case '-':
-            advance();
-            addToken(TokenType::Minus, "-");
-            break;
-
-        case '*':
-            advance();
-            addToken(TokenType::Star, "*");
-            break;
-
-        case '/':
-            advance();
-            addToken(TokenType::Slash, "/");
-            break;
-
-        case '(':
-            advance();
-            addToken(TokenType::LeftParen, "(");
-            break;
-
-        case ')':
-            advance();
-            addToken(TokenType::RightParen, ")");
-            break;
-
-        case '{':
-            advance();
-            addToken(TokenType::LeftBrace, "{");
-            break;
-
-        case '}':
-            advance();
-            addToken(TokenType::RightBrace, "}");
-            break;
-
-        case ',':
-            advance();
-            addToken(TokenType::Comma, ",");
-            break;
-
-        case ';':
-            advance();
-            addToken(TokenType::Semicolon, ";");
-            break;
-
-        default:
-            advance();
-            addToken(TokenType::Unknown, std::string(1, c));
-            break;
-        }
+        tokens.push_back(token);
     }
 
-    tokens.push_back({TokenType::EndOfFile, "", line, column});
+    tokens.push_back({TokenType::EndOfFile, "", line, column, true});
     return tokens;
-}
-
-std::string tokenTypeName(TokenType type)
-{
-    switch (type)
-    {
-    case TokenType::Let: return "let";
-    case TokenType::Const: return "const";
-    case TokenType::Print: return "print";
-    case TokenType::If: return "if";
-    case TokenType::Else: return "else";
-    case TokenType::ElseIf: return "elseif";
-    case TokenType::Input: return "input";
-    case TokenType::Function: return "function";
-    case TokenType::Return: return "return";
-    case TokenType::True: return "true";
-    case TokenType::False: return "false";
-    case TokenType::And: return "and / &&";
-    case TokenType::Or: return "or / ||";
-    case TokenType::Identifier: return "identifier";
-    case TokenType::Number: return "number";
-    case TokenType::String: return "string";
-    case TokenType::Equal: return "=";
-    case TokenType::EqualEqual: return "==";
-    case TokenType::Bang: return "!";
-    case TokenType::BangEqual: return "!=";
-    case TokenType::Greater: return ">";
-    case TokenType::GreaterEqual: return ">=";
-    case TokenType::Less: return "<";
-    case TokenType::LessEqual: return "<=";
-    case TokenType::Plus: return "+";
-    case TokenType::Minus: return "-";
-    case TokenType::Star: return "*";
-    case TokenType::Slash: return "/";
-    case TokenType::LeftParen: return "(";
-    case TokenType::RightParen: return ")";
-    case TokenType::LeftBrace: return "{";
-    case TokenType::RightBrace: return "}";
-    case TokenType::Comma: return ",";
-    case TokenType::Semicolon: return ";";
-    case TokenType::EndOfFile: return "EOF";
-    default: return "unknown";
-    }
 }

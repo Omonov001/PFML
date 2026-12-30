@@ -1,0 +1,23 @@
+let students = [
+    {name: "Ali", score: 91},
+    {name: "Vali", score: 67},
+    {name: "Ismoil", score: 98}
+]
+
+for (s in students) {
+    if (s.score >= 90) {
+        print(s.name + ": a'lo")
+    } else {
+        print(s.name + ": yaxshi")
+    }
+}
+
+let scores = students.map(fn(s) => s.score)
+print("O'rtacha:", reduce(scores, fn(a, b) => a + b, 0) / len(scores))
+
+try {
+    let age = num(input("Yoshingiz: "))
+    print("Keyingi yil: " + (age + 1))
+} catch (e) {
+    print("Xato:", e)
+}

@@ -3,21 +3,89 @@
     "lineComment": "//"
   },
   "brackets": [
-    ["{", "}"],
-    ["(", ")"]
+    [
+      "{",
+      "}"
+    ],
+    [
+      "[",
+      "]"
+    ],
+    [
+      "(",
+      ")"
+    ]
   ],
   "autoClosingPairs": [
-    { "open": "{", "close": "}" },
-    { "open": "(", "close": ")" },
-    { "open": "\"", "close": "\"" }
+    {
+      "open": "{",
+      "close": "}"
+    },
+    {
+      "open": "[",
+      "close": "]"
+    },
+    {
+      "open": "(",
+      "close": ")"
+    },
+    {
+      "open": "\"",
+      "close": "\""
+    },
+    {
+      "open": "'",
+      "close": "'"
+    },
+    {
+      "open": "<cpp>",
+      "close": "</cpp>"
+    },
+    {
+      "open": "<c>",
+      "close": "</c>"
+    },
+    {
+      "open": "<cs>",
+      "close": "</cs>"
+    },
+    {
+      "open": "<java>",
+      "close": "</java>"
+    },
+    {
+      "open": "<js>",
+      "close": "</js>"
+    },
+    {
+      "open": "<ts>",
+      "close": "</ts>"
+    },
+    {
+      "open": "<py>",
+      "close": "</py>"
+    },
+    {
+      "open": "<html>",
+      "close": "</html>"
+    }
   ],
   "surroundingPairs": [
-    ["{", "}"],
-    ["(", ")"],
-    ["\"", "\""]
-  ],
-  "indentationRules": {
-    "increaseIndentPattern": "^.*\\{[^}]*$",
-    "decreaseIndentPattern": "^\\s*\\}"
-  }
+    [
+      "{",
+      "}"
+    ],
+    [
+      "[",
+      "]"
+    ],
+    [
+      "(",
+      ")"
+    ],
+    [
+      "\"",
+      "\""
+    ]
+  ]
 }

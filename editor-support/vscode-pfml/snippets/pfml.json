@@ -1,38 +1,187 @@
 {
-  "Print statement": {
-    "prefix": "pri",
-    "body": ["print(${1:value});"],
-    "description": "Print a value"
+  "cpp block": {
+    "prefix": [
+      "cpp",
+      "<cpp"
+    ],
+    "body": [
+      "<cpp>",
+      "\t#include <iostream>",
+      "\t",
+      "\tint main() {",
+      "\t\t$0",
+      "\t}",
+      "</cpp>"
+    ],
+    "description": "cpp block"
   },
-  "If Else block": {
+  "c block": {
+    "prefix": [
+      "c",
+      "<c"
+    ],
+    "body": [
+      "<c>",
+      "\t#include <stdio.h>",
+      "\t",
+      "\tint main(void) {",
+      "\t\t$0",
+      "\t}",
+      "</c>"
+    ],
+    "description": "c block"
+  },
+  "cs block": {
+    "prefix": [
+      "cs",
+      "<cs"
+    ],
+    "body": [
+      "<cs>",
+      "\t$0",
+      "</cs>"
+    ],
+    "description": "cs block"
+  },
+  "java block": {
+    "prefix": [
+      "java",
+      "<java"
+    ],
+    "body": [
+      "<java>",
+      "\tpublic class Main {",
+      "\t\tpublic static void main(String[] args) {",
+      "\t\t\t$0",
+      "\t\t}",
+      "\t}",
+      "</java>"
+    ],
+    "description": "java block"
+  },
+  "js block": {
+    "prefix": [
+      "js",
+      "<js"
+    ],
+    "body": [
+      "<js>",
+      "\t$0",
+      "</js>"
+    ],
+    "description": "js block"
+  },
+  "ts block": {
+    "prefix": [
+      "ts",
+      "<ts"
+    ],
+    "body": [
+      "<ts>",
+      "\t$0",
+      "</ts>"
+    ],
+    "description": "ts block"
+  },
+  "py block": {
+    "prefix": [
+      "py",
+      "<py"
+    ],
+    "body": [
+      "<py>",
+      "\t$0",
+      "</py>"
+    ],
+    "description": "py block"
+  },
+  "html block": {
+    "prefix": [
+      "html",
+      "<html"
+    ],
+    "body": [
+      "<html>",
+      "\t$0",
+      "</html>"
+    ],
+    "description": "html block"
+  },
+  "if": {
     "prefix": "if",
     "body": [
-      "if (${1:condition}) {",
-      "    ${2:print(\"Success!\");}",
-      "} else {",
-      "    ${3:print(\"Failed!\");}",
+      "if (${1:shart}) {",
+      "\t$0",
       "}"
     ],
-    "description": "Create an if/else block"
+    "description": "if"
   },
-  "Else block": {
-    "prefix": "els",
-    "body": ["else {", "    ${1:print(\"Failed!\");}", "}"],
-    "description": "Create an else block"
+  "if else": {
+    "prefix": "ife",
+    "body": [
+      "if (${1:shart}) {",
+      "\t$2",
+      "} else {",
+      "\t$0",
+      "}"
+    ],
+    "description": "if else"
   },
-  "Mutable variable": {
-    "prefix": "let",
-    "body": ["let ${1:name} = ${2:value};"],
-    "description": "Declare a mutable variable"
+  "for in": {
+    "prefix": "for",
+    "body": [
+      "for (${1:item} in ${2:list}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "for in"
   },
-  "Constant variable": {
-    "prefix": "const",
-    "body": ["const ${1:name} = ${2:value};"],
-    "description": "Declare an immutable variable"
+  "for counter": {
+    "prefix": "fori",
+    "body": [
+      "for (let ${1:i} = 0; ${1:i} < ${2:10}; ${1:i} += 1) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "for counter"
   },
-  "Input statement": {
-    "prefix": "inp",
-    "body": ["input(\"${1:Enter value: }\")"],
-    "description": "Read user input"
+  "while": {
+    "prefix": "while",
+    "body": [
+      "while (${1:shart}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "while"
+  },
+  "function": {
+    "prefix": "fn",
+    "body": [
+      "function ${1:nom}(${2:args}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "function"
+  },
+  "try catch": {
+    "prefix": "try",
+    "body": [
+      "try {",
+      "\t$1",
+      "} catch (${2:e}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "try catch"
+  },
+  "print": {
+    "prefix": "pr",
+    "body": "print($0)",
+    "description": "print"
+  },
+  "input": {
+    "prefix": "in",
+    "body": "let ${1:x} = input(\"${2:Savol}: \")",
+    "description": "input"
   }
 }

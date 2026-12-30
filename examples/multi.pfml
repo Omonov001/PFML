@@ -1,0 +1,24 @@
+let name = "Jigar"
+
+print(color("PLATFORM MULTI LANGUAGES", "cyan"))
+
+<py>
+    print("Python: salom, ${{name}}")
+</py>
+
+<js>
+    console.log("JavaScript: salom, ${{name}}");
+</js>
+
+<cpp>
+    #include <iostream>
+    int main() { std::cout << "C++: salom\n"; }
+</cpp>
+
+// Blok natijasini PFML o'zgaruvchisiga olish
+let result = <py>print(6 * 7)</py>
+print("Natija: " + result)
+
+<html>
+    <h1 style="color: royalblue">Salom, ${{name}}!</h1>
+</html>
