@@ -1,10 +1,12 @@
 # PFML
 
+[![License](https://shields.io)](LICENSE)
+
 **Platform Multi-Language (PFML)** is a programming language developed as part of the PLATFORM ecosystem.
 
 ## Features (10.0)
 
-- `let`, `const`, `=`, `+=`, `-=`, `*=`, `/=`, `%=`
+- `let`, `const`, `=`, `+=`, `-=`, *=, `/=`, `%=`
 - numbers, strings, booleans, `null`, lists, maps
 - `if` / `elseif` / `else`, `while`, `for (;;)`, `for (x in items)`, `break`, `continue`
 - functions, closures, lambdas: `fn(x) => x * 2`
@@ -52,6 +54,7 @@ PFML/
 ├── editor-support/
 │   └── vscode-pfml/
 ├── CMakeLists.txt
+├── LICENSE
 └── README.md
 ```
 
@@ -70,8 +73,4 @@ PFML is actively under development.
 
 ## License
 
-License information will be added.
-
-```
-
-```
+Copyright 2026 Omonov Ismoilxon. Licensed under the [Apache License, Version 2.0](LICENSE).
