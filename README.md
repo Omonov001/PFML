@@ -1,6 +1,6 @@
 # PFML
 
-[![License](https://shields.io)](LICENSE)
+[![License: Apache 2.0](https://shields.io)](LICENSE)
 
 **Platform Multi-Language (PFML)** is a programming language developed as part of the PLATFORM ecosystem.
 
