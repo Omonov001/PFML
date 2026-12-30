@@ -40,3 +40,4 @@ desktop.ini
 pfml_page_*.html
 .pfml_tmp_*
 *.vsix
+__pycache__/
